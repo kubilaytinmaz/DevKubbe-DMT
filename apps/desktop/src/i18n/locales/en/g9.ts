@@ -5,9 +5,9 @@ import type { Messages } from "../../messages";
 
 export const g9: Pick<Messages, "guide" | "firstSteps" | "menuEdit"> = {
   guide: {
-    kicker: "This page is empty for now because it needs a small setup step first",
+    kicker: "This page is not available yet. Complete a quick setup step to get started."
     sample: "Sample view",
-    sampleNote: "Made-up example, not your data.",
+    sampleNote: "Illustrative example, not your actual data."
     needsTitle: "What this page needs",
     open: "Open",
     retry: "Try again",
@@ -15,10 +15,10 @@ export const g9: Pick<Messages, "guide" | "firstSteps" | "menuEdit"> = {
     readError: "The required information could not be read. Check the connection and try again.",
     crawlFailed: (name: string) => `The first scan of ${name} failed. Open the project page to see why and start it again.`,
     crawlFailedPlain: "The first scan failed. You can start it again from the project page.",
-    crawlWaiting: "The first scan is waiting to start. If it has not started, you can start it from the project page; this page opens by itself when it finishes.",
+    crawlWaiting: "The first scan is queued. If it does not start automatically, start it from the project page. This page will open when the scan is complete."
     domainMissing: (name: string) => `The ${name} project has no site address. Add it so DevKubbe can look at the site.`,
     askAdmin: "Your administrator can turn this on.",
-    noProjectForYou: "No project has been shared with you. This page opens once your administrator adds you to a project.",
+    noProjectForYou: "No project has been shared with you yet. This page will be available once your administrator adds you to a project."
     homeViews: { beyin: "Overview", harita: "Visitor Map", projeler: "Project Map" },
     reqState: {
       ok: "ready",
@@ -331,7 +331,7 @@ export const g9: Pick<Messages, "guide" | "firstSteps" | "menuEdit"> = {
   },
   firstSteps: {
     title: "Your first steps",
-    intro: "Do them in order; finished steps are ticked automatically.",
+    intro: "Complete these steps in order. Finished steps are checked automatically."
     progress: (done: number, total: number) => `${done} / ${total} done`,
     close: "Close the list",
     closeHint: "You can open it again from the Setup page.",
