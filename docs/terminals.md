@@ -9,10 +9,20 @@ browser UI shows "desktop only".
 
 - **Windows ConPTY.** Sessions use the Windows pseudo console API through plain `ctypes` (no extra package), so
   full-screen TUIs, colours and resizing work like in Windows Terminal.
+- **Linux and macOS.** Sessions use a Unix pseudo terminal. The backend is tested on Linux only; on macOS, Ctrl+C
+  and resizing may not reach the program yet. There is no Linux or macOS desktop package yet.
 - **Sessions are bound to DevKubbe.** Every session's process tree is placed in a Windows Job object with
   `KILL_ON_JOB_CLOSE`. Closing a session, quitting DevKubbe or stopping the core ends the shell **and all of its child
   processes**. Hiding the window to the tray keeps sessions running. A core restart (for example an in-app update)
   ends them.
+- **Ending a session on Linux and macOS.** Programs first get a hangup signal and up to half a second to save their work
+  (the signal can arrive more than once). Then everything the session started is ended, including a `tmux` or `screen`
+  server. These programs can keep running:
+  - programs of another user, for example through `sudo`
+  - detached programs that hide or clear their environment, such as `ssh-agent`, and any detached program on macOS
+  - detached and `nohup` programs when the core crashes or is killed, because no Job object ends them
+- **Environment on Linux and macOS.** Programs start through `/bin/sh`. Some shells, such as `dash` on Debian and Ubuntu,
+  drop variables whose names are not valid shell names, for example names with a dot or exported Bash functions.
 - **Output stream.** Output is streamed to the UI over Server-Sent Events as byte-offset chunks. The last ~2 MB per
   session are kept in memory, so you can leave the page and come back; a dropped connection resumes from the last
   offset. Input is sent in small ordered batches.
@@ -46,7 +56,8 @@ hint.
 | Aider | `aider` | `python -m pip install aider-install` |
 
 Shells: PowerShell 7 (`pwsh`), Windows PowerShell, Command Prompt, Git Bash (Git for Windows' `bash.exe` is preferred
-over WSL's `bash.exe`), WSL.
+over WSL's `bash.exe`), WSL. On Linux and macOS: Bash, Zsh, Fish, sh and PowerShell 7, with the shell named in `SHELL`
+first.
 
 npm-installed tools are `.cmd` shims; DevKubbe starts them through `cmd.exe /c`.
 

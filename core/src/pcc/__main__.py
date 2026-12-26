@@ -23,6 +23,7 @@ import os
 import secrets
 import socket
 import sys
+import threading
 import uuid
 from pathlib import Path
 
@@ -217,6 +218,8 @@ def _serve_locked(args: argparse.Namespace, paths: AppPaths, net: cli.ServerSett
     def request_exit(code: int) -> None:
         exit_code["code"] = code
         server.should_exit = True
+        if net is None and sys.platform != "win32":
+            threading.Thread(target=svc.terminal.shutdown, name="pcc-terminal-shutdown", daemon=True).start()
 
     svc.request_exit = request_exit
     if net is None:

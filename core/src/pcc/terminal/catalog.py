@@ -54,8 +54,19 @@ _GIT_BASH_PATHS = (r"C:\Program Files\Git\bin\bash.exe", r"C:\Program Files (x86
 
 def shell_tools() -> list[ToolSpec]:
     """Bu bilgisayarda bulunabilecek kabuklar (PowerShell 7 varsa o, yoksa Windows PowerShell)."""
+    powershell7 = ToolSpec("pwsh", "PowerShell 7", "shell", ("pwsh",), ("-NoLogo",), description="PowerShell 7+")
+    if os.name != "nt":
+        shells = [
+            ToolSpec("bash", "Bash", "shell", ("bash",), ("-l",), description="GNU Bash"),
+            ToolSpec("zsh", "Zsh", "shell", ("zsh",), ("-l",), description="Z shell"),
+            ToolSpec("fish", "Fish", "shell", ("fish",), ("-l",), description="Friendly interactive shell"),
+            ToolSpec("sh", "sh", "shell", ("sh",), description="POSIX shell"),
+            powershell7,
+        ]
+        preferred = Path(os.environ.get("SHELL", "")).name
+        return sorted(shells, key=lambda shell: shell.id != preferred)
     return [
-        ToolSpec("pwsh", "PowerShell 7", "shell", ("pwsh",), ("-NoLogo",), description="PowerShell 7+"),
+        powershell7,
         ToolSpec("powershell", "PowerShell", "shell", ("powershell",), ("-NoLogo",),
                  description="Windows PowerShell 5"),
         ToolSpec("cmd", "Komut İstemi", "shell", ("cmd",), description="cmd.exe"),

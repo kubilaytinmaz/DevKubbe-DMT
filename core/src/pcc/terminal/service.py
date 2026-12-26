@@ -3,8 +3,8 @@
 """Terminal oturumları (yalnız masaüstü çekirdeği).
 
 Oturumlar bu çekirdek sürecine bağlıdır: DevKubbe kapanınca (çekirdek durunca) hepsi sonlanır, alt süreçleri dahil
-(`conpty.py` Job nesnesi). Pencere tepsiye gizlenince oturumlar çalışmaya devam eder; arayüz yeniden açılınca çıktı
-geçmişi (son ~2 MB) yeniden okunur ve canlı akışa kaldığı yerden bağlanılır.
+(`conpty.py` Job nesnesi, `unixpty.py`). Pencere tepsiye gizlenince oturumlar çalışmaya devam eder; arayüz yeniden
+açılınca çıktı geçmişi (son ~2 MB) yeniden okunur ve canlı akışa kaldığı yerden bağlanılır.
 
 Denetim kaydı (kural 5): oturum açma/kapanma kaydedilir; yazılan tuşlar ve çıktı ASLA kaydedilmez (parola, belirteç).
 """
@@ -24,6 +24,11 @@ from typing import TYPE_CHECKING, Any
 from pcc.terminal import catalog
 from pcc.terminal.conpty import IS_WINDOWS, ConPty, ConPtyError, default_env
 from pcc.timeutil import now_iso
+
+if IS_WINDOWS:
+    Pty = ConPty
+else:
+    from pcc.terminal.unixpty import UnixPty as Pty
 
 if TYPE_CHECKING:
     from pcc.services import Services
@@ -57,7 +62,7 @@ class Session:
     created_at: str
     argv: list[str] = field(repr=False)
     extra_args: tuple[str, ...] = field(default=(), repr=False)  # çekirdeğin eklediği (yeniden başlatınca da verilir)
-    pty: ConPty | None = field(default=None, repr=False)
+    pty: Pty | None = field(default=None, repr=False)
     state: str = "running"          # running | exited
     exit_code: int | None = None
     exited_at: str | None = None
@@ -130,8 +135,6 @@ class TerminalService:
     def _desktop_only(self) -> None:
         if self.svc.cfg.server:
             raise TerminalError("Terminal yalnız masaüstü uygulamasında çalışır; sunucuda kabuk açılmaz")
-        if not IS_WINDOWS:
-            raise TerminalError("Terminal şu an yalnız Windows'ta desteklenir")
 
     def _custom(self) -> dict[str, str]:
         raw = self.svc.settings.get(AGENTS_KEY)
@@ -241,7 +244,7 @@ class TerminalService:
                 raise TerminalError("Oturum listesi dolu; bitmiş oturumları kaldırın")
         argv = catalog.build_argv(exe, (*spec.args, *extra_args))
         try:
-            pty = ConPty(argv, cwd=folder, env=default_env(), cols=cols, rows=rows)
+            pty = Pty(argv, cwd=folder, env=default_env(), cols=cols, rows=rows)
         except ConPtyError as exc:
             raise TerminalError(str(exc)) from exc
         name = (title or "").strip()[:MAX_TITLE] or spec.label
@@ -398,14 +401,18 @@ class TerminalService:
         for s in sessions:
             if s.state == "running" and s.pty is not None:
                 s.closing = True
-                try:
-                    s.pty.terminate()
-                except Exception:
-                    log.exception("Terminal oturumu sonlandırılamadı")
+                threading.Thread(target=self._terminate, args=(s.pty,), name="pcc-terminal-end", daemon=True).start()
         deadline = time.monotonic() + 3
         for s in sessions:
             while s.state == "running" and time.monotonic() < deadline:
                 time.sleep(0.05)
+
+    @staticmethod
+    def _terminate(pty: Pty) -> None:
+        try:
+            pty.terminate()
+        except Exception:
+            log.exception("Terminal oturumu sonlandırılamadı")
 
     def running_count(self) -> int:
         with self._lock:

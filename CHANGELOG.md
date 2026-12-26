@@ -6,6 +6,13 @@ The section of a version becomes its GitHub Release notes (`scripts/release_mani
 
 ## [Unreleased]
 
+### Added
+- Terminal: sessions also work when the core runs on Linux or macOS (tested on Linux only). There is no desktop package for
+  them yet.
+
+### Changed
+- Terminal: when DevKubbe quits, all sessions end at the same time instead of one after another.
+
 ## [0.9.10] - 2026-12-26
 
 ### Changed
