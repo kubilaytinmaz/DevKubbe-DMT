@@ -15,7 +15,7 @@ import "@xterm/xterm/css/xterm.css";
 import { forwardRef, useEffect, useImperativeHandle, useRef } from "react";
 import type { CoreEndpoint } from "@/bridge/shell";
 import { getBridge } from "@/bridge/shell";
-import { createInputQueue, streamSession, terminalApi } from "./api";
+import { createInputQueue, streamSession, terminalApi, windowsPty } from "./api";
 import { TurnFx } from "./turnFx";
 
 export type StreamState = "connecting" | "live" | "lost" | "gone";
@@ -154,7 +154,7 @@ export const TerminalView = forwardRef<TerminalHandle, Props>(function TerminalV
       macOptionIsMeta: false,
       rightClickSelectsWord: true,
       theme: themeFor(cb.current.accent),
-      windowsPty: { backend: "conpty", buildNumber: 22621 },
+      windowsPty: windowsPty(navigator.userAgent),
       ...(cb.current.links === false ? { linkHandler: { activate: () => undefined } } : {}),
     });
     const fitAddon = new FitAddon();

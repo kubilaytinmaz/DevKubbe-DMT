@@ -2,7 +2,7 @@
 // Copyright (c) 2025-2026 DMT (Dijitalde Müslümanlar Topluluğu) and DevKubbe contributors
 /** Terminal: giriş kuyruğu (sıra + birleştirme), çıktı çözme ve araç görünüşü. */
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { createInputQueue, decodeBase64 } from "./api";
+import { createInputQueue, decodeBase64, windowsPty } from "./api";
 import { toolStyle } from "./toolStyle";
 
 describe("giriş kuyruğu", () => {
@@ -99,5 +99,13 @@ describe("yapay zeka turu (Faz 84e)", () => {
     let s = turnSend(initialTurn(), 0);
     for (let at = 50; at < SENT_MS + 100; at += 50) s = turnOutput(s, 10, at);
     expect(turnTick(s, SENT_MS + 100).phase).toBe("working");
+  });
+});
+
+describe("ConPTY ayarı", () => {
+  it("yalnız Windows'ta verilir", () => {
+    expect(windowsPty("Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Edg/143.0")).toEqual({ backend: "conpty", buildNumber: 22621 });
+    expect(windowsPty("Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/605.1.15")).toEqual({});
+    expect(windowsPty("Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15")).toEqual({});
   });
 });

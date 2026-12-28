@@ -9,6 +9,7 @@ import { useQuery } from "@tanstack/react-query";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useLocalCore } from "@/api/core";
 import { ApiError, apiAt, requestInit } from "@/api/client";
+import type { IWindowsPty } from "@xterm/xterm";
 import type { CoreEndpoint } from "@/bridge/shell";
 import { tr } from "@/i18n/tr";
 
@@ -193,6 +194,10 @@ export function useSpeechStatus(ep: CoreEndpoint | null, enabled: boolean) {
     enabled: ep !== null && enabled,
     refetchInterval: (q) => (q.state.data?.state === "downloading" ? 1000 : false),
   });
+}
+
+export function windowsPty(userAgent: string): IWindowsPty {
+  return userAgent.includes("Windows") ? { backend: "conpty", buildNumber: 22621 } : {};
 }
 
 /** Tek tuş vuruşları küçük istek yağmuruna dönmesin ve sırası bozulmasın: kısa süre biriktirilir, tek tek (sıralı) gönderilir. */

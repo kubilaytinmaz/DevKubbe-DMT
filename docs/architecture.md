@@ -36,7 +36,7 @@ DevKubbe is one Python core that runs in two modes, plus a Windows shell and a R
   is closed only after re-checking (commit `PCC-<id>` → live → verified).
 - **Integrations**: `pcc/gsc/`, `pcc/indexing/` (Google, Bing, Yandex, Chrome), `pcc/coolify.py`, `pcc/hosting.py`,
   `pcc/appstore/`, `pcc/inbox/`, `pcc/radar/` (News Radar), `pcc/blog/` (Blog Center source adapters),
-  `pcc/growth/` (growth experiments), `pcc/agenda/` (Check Calendar), `pcc/terminal/` (ConPTY terminals).
+  `pcc/growth/` (growth experiments), `pcc/agenda/` (Check Calendar), `pcc/terminal/` (ConPTY and Unix pty terminals).
 - **Claude** (`pcc/claude/`): builds prompts, launches the Claude Code CLI with tool restrictions, records before/after
   Git state, stores diffs for review and revert.
 - **Agents** (`pcc/agents/`, `pcc/agent_client.py`): in server mode, work that needs a specific PC (Git working copy,
